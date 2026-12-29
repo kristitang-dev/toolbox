@@ -7,6 +7,8 @@ p5.disableFriendlyErrors = true;
 let cam;
 let photo;
 let usePhoto = false;
+let taken = false;   // true while a taken picture is held still
+let still;           // the camera frame that was taken
 let facingUser = true;
 let img;
 let dotSpacing = 7;
@@ -42,11 +44,23 @@ function setup() {
     });
   }
 
+  let shutter = document.getElementById("take-picture");
+  if (shutter) {
+    shutter.addEventListener("click", function () {
+      if (taken) {
+        taken = false;
+      } else if (captureReady()) {
+        still = cam.get();
+        taken = true;
+      }
+    });
+  }
+
   let cameraButton = document.getElementById("use-camera");
   if (cameraButton) {
     cameraButton.addEventListener("click", function () {
       usePhoto = false;
-      cameraButton.hidden = true;
+      taken = false;
       fitCanvas();
     });
   }
@@ -117,10 +131,7 @@ function openCamera() {
 function flipCamera() {
   facingUser = !facingUser;
   usePhoto = false;
-  let cameraButton = document.getElementById("use-camera");
-  if (cameraButton) {
-    cameraButton.hidden = true;
-  }
+  taken = false;
   openCamera();
 }
 
@@ -130,10 +141,7 @@ async function loadPhotoFile(file) {
   try {
     photo = await loadImage(url);
     usePhoto = true;
-    let cameraButton = document.getElementById("use-camera");
-    if (cameraButton) {
-      cameraButton.hidden = false;
-    }
+    taken = false;
     fitCanvas();
   } finally {
     URL.revokeObjectURL(url);
@@ -222,7 +230,20 @@ function captureReady() {
   return cam && cam.elt && cam.elt.readyState >= 2 && cam.width > 0;
 }
 
+function updateButtons() {
+  let shutter = document.getElementById("take-picture");
+  if (!shutter) {
+    return;
+  }
+  shutter.disabled = usePhoto || !(taken || captureReady());
+  shutter.querySelector("span").textContent = taken ? "Retake" : "Take picture";
+  document.getElementById("save-image").disabled = !pictureReady();
+}
+
 function pictureReady() {
+  if (taken) {
+    return true;
+  }
   if (usePhoto) {
     return photo && photo.width > 0;
   }
@@ -245,6 +266,7 @@ function savePicture() {
 function draw() {
   fitCanvas();
   readControls();
+  updateButtons();
   background(bgRed, bgGreen, bgBlue);
   noFill();
   stroke(255 - bgRed, 255 - bgGreen, 255 - bgBlue);
@@ -266,7 +288,7 @@ function draw() {
     img.translate(img.width, 0);
     img.scale(-1, 1);
   }
-  img.image(usePhoto ? photo : cam, 0, 0, img.width, img.height);
+  img.image(usePhoto ? photo : taken ? still : cam, 0, 0, img.width, img.height);
   img.pop();
 
   strokeWeight(2);

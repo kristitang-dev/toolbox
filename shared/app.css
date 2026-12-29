@@ -89,7 +89,7 @@ h1 { margin: 0; font: 500 14px var(--mono); letter-spacing: .06em; }
 .btn { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 400 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .btn:hover { color: var(--blue); }
 .btn.main { color: var(--red); }
-.btn.main::after { content: " ↓"; }
+.btn#save-image::after { content: " ↓"; }
 .btn[hidden], input[type="file"] { display: none; }
 
 .group { margin-top: 20px; }
@@ -126,3 +126,30 @@ body, #stage {
   background-size: 24px 24px;
 }
 @media (min-width: 701px) { #stage { background: none; } }
+
+/* A finished picture turns like a record */
+#stage canvas.spinning { border-radius: 50%; animation: record 8s linear infinite; }
+@keyframes record { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #stage canvas.spinning { animation: none; } }
+
+/* Four flat buttons: take, photo, save, camera */
+.pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 2px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #f2f2f4;
+  color: var(--ink);
+  font: 400 9px/1.3 var(--mono);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.key svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.key .core { fill: var(--red); stroke: none; transition: transform .15s; transform-origin: center; }
+.key:hover:enabled { background: #e8e8ec; }
+.key:active:enabled .core { transform: scale(.7); }
+.key:disabled { opacity: .35; cursor: default; }

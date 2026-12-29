@@ -16,6 +16,7 @@ let facingUser = true;
 let sampler;              // small canvas the picture is read from
 let samplePixels;
 let settings = {};
+let taken = false;        // true while a taken picture is held still
 
 function setup() {
   let size = viewSize();
@@ -29,7 +30,6 @@ function setup() {
   frameRate(30);
 
   let photoInput = document.getElementById("photo-file");
-  let cameraButton = document.getElementById("use-camera");
 
   onClick("use-photo", function () {
     photoInput.click();
@@ -41,9 +41,12 @@ function setup() {
     }
     photoInput.value = "";
   });
+  onClick("take-picture", function () {
+    taken = !taken && captureReady();
+  });
   onClick("use-camera", function () {
     usePhoto = false;
-    cameraButton.hidden = true;
+    taken = false;
   });
   onClick("flip-camera", flipCamera);
   onClick("save-image", savePicture);
@@ -96,7 +99,7 @@ function openCamera() {
 function flipCamera() {
   facingUser = !facingUser;
   usePhoto = false;
-  document.getElementById("use-camera").hidden = true;
+  taken = false;
   openCamera();
 }
 
@@ -106,7 +109,7 @@ async function loadPhotoFile(file) {
   try {
     photo = await loadImage(url);
     usePhoto = true;
-    document.getElementById("use-camera").hidden = false;
+    taken = false;
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -130,7 +133,19 @@ function captureReady() {
   return cam && cam.elt && cam.elt.readyState >= 2 && cam.elt.videoWidth > 0;
 }
 
+// A taken picture or a chosen photo is finished, so the record plays.
+function updateRecord() {
+  let shutter = document.getElementById("take-picture");
+  shutter.disabled = usePhoto || !(taken || captureReady());
+  shutter.querySelector("span").textContent = taken ? "Retake" : "Take picture";
+  document.getElementById("save-image").disabled = !pictureReady();
+  drawingContext.canvas.classList.toggle("spinning", taken || (usePhoto && pictureReady()));
+}
+
 function pictureReady() {
+  if (taken) {
+    return true;
+  }
   if (usePhoto) {
     return photo && photo.width > 0;
   }
@@ -252,6 +267,7 @@ function drawRecord(ctx, size) {
 
 function draw() {
   readControls();
+  updateRecord();
 
   if (!pictureReady()) {
     background(settings.invert ? 0 : 255);
@@ -263,7 +279,10 @@ function draw() {
     return;
   }
 
-  samplePicture();
+  // A taken picture keeps the last frame read from the camera.
+  if (!taken) {
+    samplePicture();
+  }
   drawRecord(drawingContext, width);
 }
 
