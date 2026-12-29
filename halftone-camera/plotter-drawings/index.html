@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plotter Drawings</title>
+  <link rel="stylesheet" href="../../ui/desktop.css">
+  <style>
+    /* same layout as the gallery: icons on the left, windows right-aligned */
+    .desktop {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: flex-end;
+      align-content: flex-start;
+      align-items: flex-start;
+      padding: 12px 14px 48px 100px;
+    }
+    .card { width: min-content; }
+    .card .client {
+      position: relative;
+      width: 198px;
+      height: 264px;
+      margin-top: 2px;
+      overflow: hidden;
+      padding: 0;
+    }
+    .card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card .open { position: absolute; inset: 0; cursor: default; }
+    .viewer {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, calc(-50% - var(--taskbar-h) / 2));
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      max-width: calc(100vw - 24px);
+    }
+    .viewer .sunken { margin-top: 2px; background: #000; }
+    .viewer img, .viewer video {
+      display: block;
+      max-width: min(920px, calc(100vw - 40px));
+      max-height: calc(100vh - var(--taskbar-h) - 90px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .viewer [hidden] { display: none; }
+    @media (max-width: 700px) {
+      .desktop { padding: 10px 10px 48px; justify-content: center; }
+    }
+  </style>
+</head>
+<body class="os">
+  <nav class="desk-icons">
+    <a class="desk-icon" href="../../gallery.html">
+      <img src="../icons/folder.png" alt="">
+      <span>Gallery</span>
+    </a>
+  </nav>
+  <main class="desktop" id="files"></main>
+
+  <section class="window viewer" id="viewer" hidden>
+    <div class="title-bar">
+      <div class="title-bar-text" id="viewer-title"></div>
+      <div class="title-bar-controls">
+        <button type="button" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="sunken">
+      <img id="viewer-image" alt="" hidden>
+      <video id="viewer-video" controls playsinline hidden></video>
+    </div>
+  </section>
+
+  <script>
+    const files = [
+      "IMG_3926.jpg",
+      "IMG_3929.jpg",
+      "IMG_3934.jpg",
+      "IMG_3918.jpg",
+      "IMG_4340.jpg",
+      "IMG_4343.jpg",
+      "IMG_3931.MOV",
+      "IMG_4348.mov"
+    ];
+    const posters = {
+      "IMG_3931.MOV": "IMG_3931.jpg",
+      "IMG_4348.mov": "IMG_4348.jpg"
+    };
+    const pretty = false;
+
+    const list = document.getElementById("files");
+    const viewer = document.getElementById("viewer");
+    const viewerImage = document.getElementById("viewer-image");
+    const viewerVideo = document.getElementById("viewer-video");
+    const viewerTitle = document.getElementById("viewer-title");
+
+    function isVideo(name) {
+      return /\.(mov|mp4|webm)$/i.test(name);
+    }
+
+    function labelFor(name) {
+      if (!pretty) return name;
+      const words = name.replace(/\.[^.]+$/, "").replace(/-/g, " ");
+      return words.charAt(0).toUpperCase() + words.slice(1);
+    }
+
+    function openFile(name) {
+      viewerTitle.textContent = labelFor(name);
+      if (isVideo(name)) {
+        viewerImage.hidden = true;
+        viewerImage.removeAttribute("src");
+        viewerVideo.hidden = false;
+        viewerVideo.src = name;
+        viewerVideo.play();
+      } else {
+        viewerVideo.pause();
+        viewerVideo.removeAttribute("src");
+        viewerVideo.hidden = true;
+        viewerImage.hidden = false;
+        viewerImage.src = name;
+        viewerImage.alt = labelFor(name);
+      }
+      viewer.hidden = false;
+      viewer.style.translate = "";
+      Desktop.focus(viewer);
+    }
+
+    // the viewer's X hides it; stop any video when that happens
+    viewer.addEventListener("window-close", () => {
+      viewerVideo.pause();
+      viewerVideo.removeAttribute("src");
+      viewerVideo.load();
+      viewerImage.removeAttribute("src");
+    });
+
+    // each photo is a window like the gallery cards: title bar, picture, status bar underneath
+    files.forEach((name) => {
+      const card = document.createElement("section");
+      card.className = "window card";
+      card.innerHTML = `
+        <div class="title-bar">
+          <div class="title-bar-text"></div>
+          <div class="title-bar-controls">
+            <button type="button" aria-label="Minimize"></button>
+            <button type="button" aria-label="Maximize" title="Open"></button>
+            <button type="button" aria-label="Close"></button>
+          </div>
+        </div>
+        <div class="client sunken gray">
+          <img alt="">
+          <a class="open" href="#"></a>
+        </div>
+        <div class="status-bar">
+          <div class="status-bar-field">Click to open</div>
+          <div class="status-bar-field fit"></div>
+        </div>`;
+      card.querySelector(".title-bar-text").textContent = labelFor(name);
+      card.querySelector("img").src = posters[name] || name;
+      card.querySelector("img").alt = labelFor(name);
+      card.querySelector(".fit").textContent = isVideo(name) ? "Video" : "Photo";
+      const open = card.querySelector(".open");
+      open.setAttribute("aria-label", "Open " + labelFor(name));
+      open.addEventListener("click", (e) => {
+        e.preventDefault();
+        openFile(name);
+      });
+      // the maximize button opens the viewer too
+      card.querySelector('[aria-label="Maximize"]').addEventListener("click", (e) => {
+        e.stopImmediatePropagation();
+        openFile(name);
+      });
+      list.appendChild(card);
+    });
+  </script>
+  <script src="../../ui/desktop.js"></script>
+</body>
+</html>

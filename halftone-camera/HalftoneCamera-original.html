@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Halftone Camera</title>
+  <script>
+    if (location.search.indexOf("preview") !== -1) {
+      document.documentElement.classList.add("preview");
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@2.3.0/lib/p5.js"></script>
+  <link rel="stylesheet" href="../ui/desktop.css">
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .desk {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 12px 12px;
+    }
+    .stage { flex: none; width: fit-content; }
+    .stage .client { width: fit-content; margin-top: 2px; }
+    .stage canvas { display: block; }
+    .panel { width: 236px; flex: none; }
+    .panel .window-body { margin: 6px 8px 10px; }
+    .panel fieldset {
+      margin: 8px 0 0;
+      padding: 4px 8px 8px;
+      border: 0;
+      box-shadow: inset -1px -1px var(--hilite), inset 1px 1px var(--shadow), inset -2px -2px var(--shadow), inset 2px 2px var(--hilite);
+    }
+    .panel legend { padding: 0 3px; }
+    .panel label { display: block; margin-top: 6px; }
+    .panel label span { display: flex; justify-content: space-between; }
+    .panel .hint { margin: 2px 0 2px; color: #404040; }
+    .panel .btn { display: block; width: 100%; margin-top: 6px; }
+    .panel .btn[hidden], .panel input[type="file"] { display: none; }
+    .preview .taskbar { display: none; }
+    @media (max-width: 700px) {
+      html, body { height: auto; overflow: auto; }
+      .desk { flex-direction: column; padding-bottom: 56px; }
+      .panel { width: 100%; }
+    }
+  </style>
+</head>
+<body class="os">
+  <div class="desk">
+    <section class="window stage" data-task="Halftone Camera" data-close-href="../gallery.html">
+      <div class="title-bar">
+        <div class="title-bar-text"><img src="icons/halftone-camera.png" alt="">Halftone Camera</div>
+        <div class="title-bar-controls">
+          <button type="button" aria-label="Minimize"></button>
+          <button type="button" aria-label="Maximize" disabled></button>
+          <button type="button" aria-label="Close"></button>
+        </div>
+      </div>
+      <div class="client sunken" id="stage"></div>
+    </section>
+    <aside class="window panel" data-task="Contrast">
+      <div class="title-bar">
+        <div class="title-bar-text">Contrast</div>
+        <div class="title-bar-controls">
+          <button type="button" aria-label="Minimize"></button>
+        </div>
+      </div>
+      <div class="window-body">
+        <fieldset>
+          <legend>Dots</legend>
+          <label>
+            <span>Dot spacing <output id="spacing-val">8</output></span>
+            <p class="hint">Wider spacing makes bigger dots.</p>
+            <input id="spacing" type="range" min="6" max="32" step="1" value="8">
+          </label>
+          <label>
+            <span>Light skip <output id="light-val">150</output></span>
+            <p class="hint">Brighter than this stays blank.</p>
+            <input id="light" type="range" min="0" max="255" step="1" value="150">
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Background</legend>
+          <p class="hint">Color behind the dots. The lines use the opposite color.</p>
+          <label>
+            <span>Red <output id="red-val">255</output></span>
+            <input id="red" type="range" min="0" max="255" step="1" value="255">
+          </label>
+          <label>
+            <span>Green <output id="green-val">255</output></span>
+            <input id="green" type="range" min="0" max="255" step="1" value="255">
+          </label>
+          <label>
+            <span>Blue <output id="blue-val">255</output></span>
+            <input id="blue" type="range" min="0" max="255" step="1" value="255">
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Picture</legend>
+          <p class="hint">Use the live camera, or a picture from your photo album.</p>
+          <button id="use-photo" class="btn" type="button">Use a photo</button>
+          <input id="photo-file" type="file" accept="image/*">
+          <button id="use-camera" class="btn" type="button" hidden>Use camera</button>
+          <button id="flip-camera" class="btn" type="button" hidden>Flip camera</button>
+          <button id="save-image" class="btn" type="button">Save image</button>
+        </fieldset>
+      </div>
+    </aside>
+  </div>
+  <script src="sketch-HalftoneCamera.js"></script>
+  <script src="../ui/desktop.js"></script>
+</body>
+</html>
