@@ -116,7 +116,7 @@ async function loadPhotoFile(file) {
 function viewSize() {
   let narrow = windowWidth <= 700;
   let maxW = document.getElementById("stage").clientWidth || windowWidth - 32;
-  let maxH = narrow ? windowHeight * 0.5 : windowHeight - 68;
+  let maxH = narrow ? windowHeight * 0.5 : windowHeight - 76;
   return Math.round(Math.min(maxW, Math.max(200, maxH)));
 }
 

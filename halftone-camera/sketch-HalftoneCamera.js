@@ -154,7 +154,7 @@ function viewSize() {
   // The width comes from the space the page gives the picture.
   let narrow = windowWidth <= 700;
   let maxW = document.getElementById("stage").clientWidth || windowWidth - 32;
-  let maxH = narrow ? windowHeight * 0.5 : windowHeight - 68;
+  let maxH = narrow ? windowHeight * 0.5 : windowHeight - 76;
   maxH = Math.max(200, maxH);
   let w = maxW;
   let h = w * camH / camW;
